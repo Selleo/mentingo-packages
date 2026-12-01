@@ -1670,7 +1670,7 @@ export interface CreatorCommand {
    */
   actorId: string;
   /** Type */
-  type: "generate" | "edit" | "freeze";
+  type: "generate" | "edit" | "freeze" | "stop";
   /**
    * Expectedrevision
    * @min 0
@@ -1705,7 +1705,8 @@ export interface CreatorEvent {
     | "item.removed"
     | "turn.started"
     | "turn.completed"
-    | "turn.failed";
+    | "turn.failed"
+    | "turn.stopped";
   item?: CreatorItem | null;
   /** Itemid */
   itemId?: string | null;

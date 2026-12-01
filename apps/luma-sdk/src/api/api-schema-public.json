@@ -5688,7 +5688,8 @@
             "enum": [
               "generate",
               "edit",
-              "freeze"
+              "freeze",
+              "stop"
             ],
             "title": "Type"
           },
@@ -5787,7 +5788,8 @@
               "item.removed",
               "turn.started",
               "turn.completed",
-              "turn.failed"
+              "turn.failed",
+              "turn.stopped"
             ],
             "title": "Type"
           },
