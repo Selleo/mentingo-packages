@@ -941,6 +941,8 @@ export interface AuthoringCommand {
    * @default 1
    */
   schemaVersion?: 1;
+  /** Personrefs */
+  personRefs?: string[] | null;
   /**
    * Commandid
    * @format uuid
@@ -1695,6 +1697,8 @@ export interface CreatorCommand {
 
 /** CreatorEvent */
 export interface CreatorEvent {
+  /** Turnkind */
+  turnKind?: "question" | "message" | null;
   /** Sequence */
   sequence: number;
   /** Revision */
@@ -1789,6 +1793,8 @@ export interface CreatorSnapshot {
 
 /** CreatorTurn */
 export interface CreatorTurn {
+  /** Kind */
+  kind?: "question" | "message" | null;
   /**
    * Id
    * @format uuid

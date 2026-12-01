@@ -4259,6 +4259,22 @@
             "title": "Schemaversion",
             "default": 1
           },
+          "personRefs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^@person_[1-9][0-9]*$"
+                },
+                "type": "array",
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personrefs"
+          },
           "commandId": {
             "type": "string",
             "format": "uuid",
@@ -5773,6 +5789,21 @@
       },
       "CreatorEvent": {
         "properties": {
+          "turnKind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnkind"
+          },
           "sequence": {
             "type": "integer",
             "title": "Sequence"
@@ -6034,6 +6065,21 @@
       },
       "CreatorTurn": {
         "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
