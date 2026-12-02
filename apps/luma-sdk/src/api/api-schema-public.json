@@ -1480,6 +1480,569 @@
         }
       }
     },
+    "/api/public/v1/creators/sessions": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Create",
+        "description": "Open or recover a single handoff using the Core-provided session identity.",
+        "operationId": "create_api_public_v1_creators_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCreatorSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Get Session",
+        "description": "Recover the current private draft, including a partially generated turn.",
+        "operationId": "get_session_api_public_v1_creators_sessions__session_id__get",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Actorid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/commands": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Command",
+        "description": "Claim a durable generation, apply a versioned manual edit or freeze an exact revision.",
+        "operationId": "command_api_public_v1_creators_sessions__session_id__commands_post",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatorCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/events": {
+      "get": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Events",
+        "description": "Read committed events after the caller's cursor across reconnects and refreshes.",
+        "operationId": "events_api_public_v1_creators_sessions__session_id__events_get",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Actorid"
+            }
+          },
+          {
+            "name": "afterSequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Aftersequence"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorEventPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/exports/{command_id}": {
+      "get": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Export",
+        "description": "Recover the immutable version for Core's domain-owned atomic application.",
+        "operationId": "export_api_public_v1_creators_sessions__session_id__exports__command_id__get",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "command_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Command Id"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Actorid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/sources": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Upload",
+        "description": "Extract one private source and return its reviewable preview before generation.",
+        "operationId": "upload_api_public_v1_creators_sessions__session_id__sources_post",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_public_v1_creators_sessions__session_id__sources_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "List Sources",
+        "description": "List sources for an authorized creator session with their mapping requirements.",
+        "operationId": "list_sources_api_public_v1_creators_sessions__session_id__sources_get",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Actorid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/sources/{source_id}/mapping": {
+      "put": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Confirm Mapping",
+        "description": "Record the author's explicit role, scale and empty-cell interpretation for an XLSX.",
+        "operationId": "confirm_mapping_api_public_v1_creators_sessions__session_id__sources__source_id__mapping_put",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMapping"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/v1/creators/sessions/{session_id}/sources/{source_id}": {
+      "delete": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Remove Source",
+        "description": "Remove a source from subsequent generation turns.",
+        "operationId": "remove_source_api_public_v1_creators_sessions__session_id__sources__source_id__delete",
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Actorid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/v1/admin/organizations/{organization_id}/api-keys": {
       "get": {
         "tags": [
@@ -3696,6 +4259,22 @@
             "title": "Schemaversion",
             "default": 1
           },
+          "personRefs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^@person_[1-9][0-9]*$"
+                },
+                "type": "array",
+                "maxItems": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personrefs"
+          },
           "commandId": {
             "type": "string",
             "format": "uuid",
@@ -4264,6 +4843,32 @@
         ],
         "title": "Body_transcribe_dictation_api_public_v1_ai_transcriptions_post"
       },
+      "Body_upload_api_public_v1_creators_sessions__session_id__sources_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actorid"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sourceid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "actorId",
+          "sourceId"
+        ],
+        "title": "Body_upload_api_public_v1_creators_sessions__session_id__sources_post"
+      },
       "Body_upload_source_api_public_v1_authoring_sessions__session_id__sources_post": {
         "properties": {
           "file": {
@@ -4499,6 +5104,28 @@
         ],
         "title": "CommandReceipt",
         "description": "Return idempotent command identity, accepted sequence, workspace revision, and produced IDs."
+      },
+      "ConfirmMapping": {
+        "properties": {
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actorid"
+          },
+          "mapping": {
+            "type": "string",
+            "maxLength": 32000,
+            "minLength": 1,
+            "title": "Mapping"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "actorId",
+          "mapping"
+        ],
+        "title": "ConfirmMapping"
       },
       "ContentLesson": {
         "properties": {
@@ -4958,6 +5585,59 @@
         "title": "CourseCreatePayload",
         "description": "Describe the native course proposed during an owner-only draft session."
       },
+      "CreateCreatorSession": {
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessionid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actorid"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/CreatorDomain"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 2,
+            "title": "Language"
+          },
+          "brief": {
+            "type": "string",
+            "maxLength": 32000,
+            "title": "Brief"
+          },
+          "context": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Context"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorItem"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sessionId",
+          "actorId",
+          "domain",
+          "language",
+          "brief"
+        ],
+        "title": "CreateCreatorSession"
+      },
       "CreateSession": {
         "properties": {
           "commandId": {
@@ -5006,6 +5686,426 @@
         ],
         "title": "CreateSession",
         "description": "Request creation of an authoring session for one course and actor."
+      },
+      "CreatorCommand": {
+        "properties": {
+          "commandId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Commandid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actorid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "edit",
+              "freeze",
+              "stop"
+            ],
+            "title": "Type"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expectedrevision"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "research": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicResearch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorItem"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Items"
+          },
+          "removeIds": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Removeids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "commandId",
+          "actorId",
+          "type",
+          "expectedRevision"
+        ],
+        "title": "CreatorCommand"
+      },
+      "CreatorDomain": {
+        "type": "string",
+        "enum": [
+          "competencies",
+          "automations"
+        ],
+        "title": "CreatorDomain"
+      },
+      "CreatorEvent": {
+        "properties": {
+          "turnKind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnkind"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "item.upserted",
+              "item.removed",
+              "turn.started",
+              "turn.completed",
+              "turn.failed",
+              "turn.stopped"
+            ],
+            "title": "Type"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreatorItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "itemId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itemid"
+          },
+          "fieldPath": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fieldpath"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "generating",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sequence",
+          "revision",
+          "type"
+        ],
+        "title": "CreatorEvent"
+      },
+      "CreatorEventPage": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "nextSequence": {
+            "type": "integer",
+            "title": "Nextsequence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "nextSequence"
+        ],
+        "title": "CreatorEventPage"
+      },
+      "CreatorItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ItemKind"
+          },
+          "value": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Value"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "upsert",
+              "delete"
+            ],
+            "title": "Operation",
+            "default": "upsert"
+          },
+          "baseRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baserevision"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "sourceRefs": {
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Sourcerefs"
+          },
+          "dependencies": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Dependencies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "value"
+        ],
+        "title": "CreatorItem",
+        "description": "One stable draft object, with its native value and review dependencies."
+      },
+      "CreatorSnapshot": {
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sessionid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Actorid"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/CreatorDomain"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "sequence": {
+            "type": "integer",
+            "title": "Sequence"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "generating",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "brief": {
+            "type": "string",
+            "title": "Brief"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/CreatorTurn"
+            },
+            "type": "array",
+            "title": "Turns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sessionId",
+          "actorId",
+          "domain",
+          "revision",
+          "sequence",
+          "status",
+          "brief",
+          "items",
+          "turns"
+        ],
+        "title": "CreatorSnapshot"
+      },
+      "CreatorTurn": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "text"
+        ],
+        "title": "CreatorTurn"
       },
       "DeleteOperation": {
         "properties": {
@@ -5511,6 +6611,19 @@
         ],
         "title": "ImageInsertPayload",
         "description": "Choose one image and existing block without accepting replacement lesson prose."
+      },
+      "ItemKind": {
+        "type": "string",
+        "enum": [
+          "category",
+          "competency",
+          "profile",
+          "settings",
+          "automation",
+          "step",
+          "emailTemplate"
+        ],
+        "title": "ItemKind"
       },
       "JsonValue": {},
       "JudgeCriterionResult": {
@@ -7305,6 +8418,32 @@
         ],
         "title": "PublicConfigurationResponse"
       },
+      "PublicResearch": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 1024,
+            "title": "Query"
+          },
+          "urls": {
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Urls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "PublicResearch",
+        "description": "Only this explicitly supplied public topic may reach the discovery provider."
+      },
       "QuestionBlank": {
         "properties": {
           "id": {
@@ -8265,6 +9404,23 @@
         "title": "SettingsUpdate",
         "description": "Patch course settings under the operation baseline fence."
       },
+      "SourcePage": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSummary"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sources"
+        ],
+        "title": "SourcePage"
+      },
       "SourcePolicy": {
         "properties": {
           "sourceVersionIds": {
@@ -8315,6 +9471,54 @@
         "type": "object",
         "title": "SourcePolicy",
         "description": "Allowlist source versions and explicitly enabled web, general-knowledge, and research-depth permissions."
+      },
+      "SourceSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "mapping_required"
+            ],
+            "title": "Status"
+          },
+          "preview": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Preview"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "preview"
+        ],
+        "title": "SourceSummary"
       },
       "SourceUploadReceipt": {
         "properties": {

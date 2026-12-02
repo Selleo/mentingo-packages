@@ -99,6 +99,23 @@ export enum PlanningScope {
   AppendLesson = "append_lesson",
 }
 
+/** ItemKind */
+export enum ItemKind {
+  Category = "category",
+  Competency = "competency",
+  Profile = "profile",
+  Settings = "settings",
+  Automation = "automation",
+  Step = "step",
+  EmailTemplate = "emailTemplate",
+}
+
+/** CreatorDomain */
+export enum CreatorDomain {
+  Competencies = "competencies",
+  Automations = "automations",
+}
+
 /**
  * ContentMode
  * Distinguish fact-based authoring from an explicitly requested illustrative draft.
@@ -924,6 +941,8 @@ export interface AuthoringCommand {
    * @default 1
    */
   schemaVersion?: 1;
+  /** Personrefs */
+  personRefs?: string[] | null;
   /**
    * Commandid
    * @format uuid
@@ -1185,6 +1204,25 @@ export interface BodyTranscribeDictationApiPublicV1AiTranscriptionsPost {
   file: File;
 }
 
+/** Body_upload_api_public_v1_creators_sessions__session_id__sources_post */
+export interface BodyUploadApiPublicV1CreatorsSessionsSessionIdSourcesPost {
+  /**
+   * File
+   * @format binary
+   */
+  file: File;
+  /**
+   * Actorid
+   * @format uuid
+   */
+  actorId: string;
+  /**
+   * Sourceid
+   * @format uuid
+   */
+  sourceId: string;
+}
+
 /** Body_upload_source_api_public_v1_authoring_sessions__session_id__sources_post */
 export interface BodyUploadSourceApiPublicV1AuthoringSessionsSessionIdSourcesPost {
   /**
@@ -1290,6 +1328,21 @@ export interface CommandReceipt {
   refreshId?: string | null;
   /** Refreshstatus */
   refreshStatus?: "refreshed" | "needs_mapping" | null;
+}
+
+/** ConfirmMapping */
+export interface ConfirmMapping {
+  /**
+   * Actorid
+   * @format uuid
+   */
+  actorId: string;
+  /**
+   * Mapping
+   * @minLength 1
+   * @maxLength 32000
+   */
+  mapping: string;
 }
 
 /**
@@ -1547,6 +1600,39 @@ export interface CourseCreatePayload {
   thumbnailAssetId?: string | null;
 }
 
+/** CreateCreatorSession */
+export interface CreateCreatorSession {
+  /**
+   * Sessionid
+   * @format uuid
+   */
+  sessionId: string;
+  /**
+   * Actorid
+   * @format uuid
+   */
+  actorId: string;
+  domain: CreatorDomain;
+  /**
+   * Language
+   * @minLength 2
+   * @maxLength 16
+   */
+  language: string;
+  /**
+   * Brief
+   * @maxLength 32000
+   */
+  brief: string;
+  /** Context */
+  context?: Record<string, JsonValue>;
+  /**
+   * Items
+   * @maxItems 2000
+   */
+  items?: CreatorItem[];
+}
+
 /**
  * CreateSession
  * Request creation of an authoring session for one course and actor.
@@ -1571,6 +1657,153 @@ export interface CreateSession {
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
   /** Context */
   context?: Record<string, JsonValue>;
+}
+
+/** CreatorCommand */
+export interface CreatorCommand {
+  /**
+   * Commandid
+   * @format uuid
+   */
+  commandId: string;
+  /**
+   * Actorid
+   * @format uuid
+   */
+  actorId: string;
+  /** Type */
+  type: "generate" | "edit" | "freeze" | "stop";
+  /**
+   * Expectedrevision
+   * @min 0
+   */
+  expectedRevision: number;
+  /** Text */
+  text?: string | null;
+  research?: PublicResearch | null;
+  /** Context */
+  context?: Record<string, JsonValue> | null;
+  /**
+   * Items
+   * @maxItems 2000
+   */
+  items?: CreatorItem[];
+  /**
+   * Removeids
+   * @maxItems 2000
+   */
+  removeIds?: string[];
+}
+
+/** CreatorEvent */
+export interface CreatorEvent {
+  /** Turnkind */
+  turnKind?: "question" | "message" | null;
+  /** Sequence */
+  sequence: number;
+  /** Revision */
+  revision: number;
+  /** Type */
+  type:
+    | "item.upserted"
+    | "item.removed"
+    | "turn.started"
+    | "turn.completed"
+    | "turn.failed"
+    | "turn.stopped";
+  item?: CreatorItem | null;
+  /** Itemid */
+  itemId?: string | null;
+  /** Fieldpath */
+  fieldPath?: string[] | null;
+  /** Status */
+  status?: "idle" | "generating" | "failed" | null;
+  /** Message */
+  message?: string | null;
+}
+
+/** CreatorEventPage */
+export interface CreatorEventPage {
+  /** Events */
+  events: CreatorEvent[];
+  /** Nextsequence */
+  nextSequence: number;
+}
+
+/**
+ * CreatorItem
+ * One stable draft object, with its native value and review dependencies.
+ */
+export interface CreatorItem {
+  /**
+   * Id
+   * @format uuid
+   */
+  id: string;
+  kind: ItemKind;
+  /** Value */
+  value: Record<string, JsonValue>;
+  /**
+   * Operation
+   * @default "upsert"
+   */
+  operation?: "upsert" | "delete";
+  /** Baserevision */
+  baseRevision?: number | null;
+  /** Rationale */
+  rationale?: string | null;
+  /**
+   * Sourcerefs
+   * @maxItems 100
+   */
+  sourceRefs?: string[];
+  /**
+   * Dependencies
+   * @maxItems 1000
+   */
+  dependencies?: string[];
+}
+
+/** CreatorSnapshot */
+export interface CreatorSnapshot {
+  /**
+   * Sessionid
+   * @format uuid
+   */
+  sessionId: string;
+  /**
+   * Actorid
+   * @format uuid
+   */
+  actorId: string;
+  domain: CreatorDomain;
+  /** Revision */
+  revision: number;
+  /** Sequence */
+  sequence: number;
+  /** Status */
+  status: "idle" | "generating" | "failed";
+  /** Brief */
+  brief: string;
+  /** Items */
+  items: CreatorItem[];
+  /** Turns */
+  turns: CreatorTurn[];
+}
+
+/** CreatorTurn */
+export interface CreatorTurn {
+  /** Kind */
+  kind?: "question" | "message" | null;
+  /**
+   * Id
+   * @format uuid
+   */
+  id: string;
+  /** Role */
+  role: "user" | "assistant";
+  /** Text */
+  text: string;
 }
 
 /**
@@ -2582,6 +2815,23 @@ export interface PublicConfigurationResponse {
 }
 
 /**
+ * PublicResearch
+ * Only this explicitly supplied public topic may reach the discovery provider.
+ */
+export interface PublicResearch {
+  /**
+   * Query
+   * @maxLength 1024
+   */
+  query: string;
+  /**
+   * Urls
+   * @maxItems 5
+   */
+  urls?: string[];
+}
+
+/**
  * QuestionBlank
  * Describe a fill-in blank and how its answer sets are compared.
  */
@@ -3005,6 +3255,12 @@ export interface SettingsUpdateOutput {
   payload: SettingsPayload;
 }
 
+/** SourcePage */
+export interface SourcePage {
+  /** Sources */
+  sources: SourceSummary[];
+}
+
 /**
  * SourcePolicy
  * Allowlist source versions and explicitly enabled web, general-knowledge, and research-depth permissions.
@@ -3031,6 +3287,23 @@ export interface SourcePolicy {
   requiredSectionIds?: string[];
   /** Excludedsectionids */
   excludedSectionIds?: string[];
+}
+
+/** SourceSummary */
+export interface SourceSummary {
+  /**
+   * Id
+   * @format uuid
+   */
+  id: string;
+  /** Name */
+  name: string;
+  /** Status */
+  status: "ready" | "mapping_required";
+  /** Preview */
+  preview: string[];
+  /** Mapping */
+  mapping?: string | null;
 }
 
 /**
@@ -4196,6 +4469,262 @@ export class API<
       this.request<File, HTTPValidationError>({
         path: `/api/public/v1/authoring/sessions/${sessionId}/assets/${assetId}`,
         method: "GET",
+        query: query,
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * @description Open or recover a single handoff using the Core-provided session identity.
+     *
+     * @tags Public - Require API Key
+     * @name CreateApiPublicV1CreatorsSessionsPost
+     * @summary Create
+     * @request POST:/api/public/v1/creators/sessions
+     * @secure
+     */
+    createApiPublicV1CreatorsSessionsPost: (
+      data: CreateCreatorSession,
+      params: RequestParams = {},
+    ) =>
+      this.request<CreatorSnapshot, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Recover the current private draft, including a partially generated turn.
+     *
+     * @tags Public - Require API Key
+     * @name GetSessionApiPublicV1CreatorsSessionsSessionIdGet
+     * @summary Get Session
+     * @request GET:/api/public/v1/creators/sessions/{session_id}
+     * @secure
+     */
+    getSessionApiPublicV1CreatorsSessionsSessionIdGet: (
+      sessionId: string,
+      query: {
+        /**
+         * Actorid
+         * @format uuid
+         */
+        actorId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<CreatorSnapshot, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Claim a durable generation, apply a versioned manual edit or freeze an exact revision.
+     *
+     * @tags Public - Require API Key
+     * @name CommandApiPublicV1CreatorsSessionsSessionIdCommandsPost
+     * @summary Command
+     * @request POST:/api/public/v1/creators/sessions/{session_id}/commands
+     * @secure
+     */
+    commandApiPublicV1CreatorsSessionsSessionIdCommandsPost: (
+      sessionId: string,
+      data: CreatorCommand,
+      params: RequestParams = {},
+    ) =>
+      this.request<CreatorSnapshot, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/commands`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Read committed events after the caller's cursor across reconnects and refreshes.
+     *
+     * @tags Public - Require API Key
+     * @name EventsApiPublicV1CreatorsSessionsSessionIdEventsGet
+     * @summary Events
+     * @request GET:/api/public/v1/creators/sessions/{session_id}/events
+     * @secure
+     */
+    eventsApiPublicV1CreatorsSessionsSessionIdEventsGet: (
+      sessionId: string,
+      query: {
+        /**
+         * Actorid
+         * @format uuid
+         */
+        actorId: string;
+        /**
+         * Aftersequence
+         * @min 0
+         * @default 0
+         */
+        afterSequence?: number;
+        /**
+         * Limit
+         * @min 1
+         * @max 500
+         * @default 100
+         */
+        limit?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<CreatorEventPage, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/events`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Recover the immutable version for Core's domain-owned atomic application.
+     *
+     * @tags Public - Require API Key
+     * @name ExportApiPublicV1CreatorsSessionsSessionIdExportsCommandIdGet
+     * @summary Export
+     * @request GET:/api/public/v1/creators/sessions/{session_id}/exports/{command_id}
+     * @secure
+     */
+    exportApiPublicV1CreatorsSessionsSessionIdExportsCommandIdGet: (
+      sessionId: string,
+      commandId: string,
+      query: {
+        /**
+         * Actorid
+         * @format uuid
+         */
+        actorId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<CreatorSnapshot, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/exports/${commandId}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Extract one private source and return its reviewable preview before generation.
+     *
+     * @tags Public - Require API Key
+     * @name UploadApiPublicV1CreatorsSessionsSessionIdSourcesPost
+     * @summary Upload
+     * @request POST:/api/public/v1/creators/sessions/{session_id}/sources
+     * @secure
+     */
+    uploadApiPublicV1CreatorsSessionsSessionIdSourcesPost: (
+      sessionId: string,
+      data: BodyUploadApiPublicV1CreatorsSessionsSessionIdSourcesPost,
+      params: RequestParams = {},
+    ) =>
+      this.request<SourceSummary, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/sources`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description List sources for an authorized creator session with their mapping requirements.
+     *
+     * @tags Public - Require API Key
+     * @name ListSourcesApiPublicV1CreatorsSessionsSessionIdSourcesGet
+     * @summary List Sources
+     * @request GET:/api/public/v1/creators/sessions/{session_id}/sources
+     * @secure
+     */
+    listSourcesApiPublicV1CreatorsSessionsSessionIdSourcesGet: (
+      sessionId: string,
+      query: {
+        /**
+         * Actorid
+         * @format uuid
+         */
+        actorId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<SourcePage, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/sources`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Record the author's explicit role, scale and empty-cell interpretation for an XLSX.
+     *
+     * @tags Public - Require API Key
+     * @name ConfirmMappingApiPublicV1CreatorsSessionsSessionIdSourcesSourceIdMappingPut
+     * @summary Confirm Mapping
+     * @request PUT:/api/public/v1/creators/sessions/{session_id}/sources/{source_id}/mapping
+     * @secure
+     */
+    confirmMappingApiPublicV1CreatorsSessionsSessionIdSourcesSourceIdMappingPut:
+      (
+        sessionId: string,
+        sourceId: string,
+        data: ConfirmMapping,
+        params: RequestParams = {},
+      ) =>
+        this.request<SourceSummary, HTTPValidationError>({
+          path: `/api/public/v1/creators/sessions/${sessionId}/sources/${sourceId}/mapping`,
+          method: "PUT",
+          body: data,
+          secure: true,
+          type: ContentType.Json,
+          format: "json",
+          ...params,
+        }),
+
+    /**
+     * @description Remove a source from subsequent generation turns.
+     *
+     * @tags Public - Require API Key
+     * @name RemoveSourceApiPublicV1CreatorsSessionsSessionIdSourcesSourceIdDelete
+     * @summary Remove Source
+     * @request DELETE:/api/public/v1/creators/sessions/{session_id}/sources/{source_id}
+     * @secure
+     */
+    removeSourceApiPublicV1CreatorsSessionsSessionIdSourcesSourceIdDelete: (
+      sessionId: string,
+      sourceId: string,
+      query: {
+        /**
+         * Actorid
+         * @format uuid
+         */
+        actorId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, HTTPValidationError>({
+        path: `/api/public/v1/creators/sessions/${sessionId}/sources/${sourceId}`,
+        method: "DELETE",
         query: query,
         secure: true,
         ...params,

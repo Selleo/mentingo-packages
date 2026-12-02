@@ -8,6 +8,7 @@ import { API } from "../api/generated-api";
 import { LumaAiClient } from "./ai";
 import { LumaAdminClient } from "./admin";
 import { LumaAuthoringClient } from "./authoring";
+import { LumaCreatorsClient } from "./creators";
 import { LumaConfigurationClient } from "./configuration";
 import { LumaMentorClient } from "./mentor";
 
@@ -24,6 +25,7 @@ export class LumaClient {
   readonly admin: LumaAdminClient;
   readonly authoring: LumaAuthoringClient;
   readonly configuration: LumaConfigurationClient;
+  readonly creators: LumaCreatorsClient;
   readonly mentor: LumaMentorClient;
   private readonly apiClient: API<unknown>;
 
@@ -55,6 +57,7 @@ export class LumaClient {
     this.admin = new LumaAdminClient(adminApiClient, opts.apiKey);
     this.authoring = new LumaAuthoringClient(this.apiClient);
     this.configuration = new LumaConfigurationClient(this.apiClient);
+    this.creators = new LumaCreatorsClient(this.apiClient);
     this.mentor = new LumaMentorClient(this.apiClient);
   }
 }
