@@ -1,5 +1,11 @@
 # @mentingo/luma-sdk
 
+## 0.7.0
+
+### Minor Changes
+
+- 642842a: Expose private live creator sessions, draft commands, incremental events, frozen exports and source management.
+
 ## 0.6.0
 
 ### Minor Changes
