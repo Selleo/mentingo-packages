@@ -15,6 +15,8 @@ import { LumaMentorClient } from "./mentor";
 export type LumaClientOptions = {
   baseURL?: string;
   apiKey?: string;
+  /** Core tenant attributed to requests from this client. */
+  tenantId?: string;
   httpsAgent?: HttpsAgent;
   allowInsecureTls?: boolean;
 };
@@ -35,11 +37,14 @@ export class LumaClient {
       opts.httpsAgent ??
       (opts.allowInsecureTls ? new HttpsAgent({ rejectUnauthorized: false }) : undefined);
 
+    const tenantHeaders = opts.tenantId ? { "X-Core-Tenant-Id": opts.tenantId } : {};
+
     this.apiClient = new API({
       baseURL: opts.baseURL,
       secure: true,
       httpsAgent,
       headers: {
+        ...tenantHeaders,
         "X-API-Key": opts.apiKey,
       },
     });
@@ -49,6 +54,7 @@ export class LumaClient {
       secure: true,
       httpsAgent,
       headers: {
+        ...tenantHeaders,
         "X-Admin-API-Key": opts.apiKey,
       },
     });

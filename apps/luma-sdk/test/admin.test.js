@@ -362,3 +362,17 @@ test("admin model profile kinds include image generation and match the generated
     Object.values(AiModelProfileKind).sort(),
   );
 });
+
+test("tenant attribution is optional on public and admin requests", async () => {
+  await withRecorder([], async ({ baseURL, requests }) => {
+    for (const tenantId of [undefined, "tenant-a"]) {
+      const client = createClient(baseURL, { tenantId });
+      await client.configuration.get();
+      await client.admin.apiKeys.list({ organizationId: ORGANIZATION_ID });
+    }
+    assert.deepEqual(
+      requests.map((request) => request.headers["x-core-tenant-id"]),
+      [undefined, undefined, "tenant-a", "tenant-a"],
+    );
+  });
+});

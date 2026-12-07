@@ -27,3 +27,15 @@ test("legacy transcription adapter forwards finals while modern listeners retain
     socket.disconnect();
   }
 });
+
+test("socket auth includes the calling tenant only when supplied", () => {
+  for (const tenantId of [undefined, "tenant-a"]) {
+    const socket = createLumaSocket({ baseURL: "http://localhost:1", tenantId });
+    try {
+      assert.equal(Object.hasOwn(socket.auth, "tenantId"), tenantId !== undefined);
+      assert.equal(socket.auth.tenantId, tenantId);
+    } finally {
+      socket.disconnect();
+    }
+  }
+});
