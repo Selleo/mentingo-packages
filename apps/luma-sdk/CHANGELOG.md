@@ -1,5 +1,11 @@
 # @mentingo/luma-sdk
 
+## 0.8.0
+
+### Minor Changes
+
+- ba6d39d: Accept an optional tenantId on HTTP and socket clients to attribute requests to a Core tenant.
+
 ## 0.7.0
 
 ### Minor Changes
