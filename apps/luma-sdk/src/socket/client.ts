@@ -21,6 +21,8 @@ import {
 export type LumaSocketClientOptions = {
   baseURL?: string;
   apiKey?: string;
+  /** Core tenant attributed to requests from this client. */
+  tenantId?: string;
   allowInsecureTls?: boolean;
   socketData?: {
     sessionId?: string;
@@ -36,6 +38,7 @@ export const createLumaSocket = (opts: LumaSocketClientOptions): LumaSocket => {
     secure: true,
     rejectUnauthorized: !opts.allowInsecureTls,
     auth: {
+      ...(opts.tenantId ? { tenantId: opts.tenantId } : {}),
       apiKey: opts.apiKey,
       sessionId: opts.socketData?.sessionId,
       currentSocketUser: {
