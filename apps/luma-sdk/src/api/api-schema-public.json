@@ -602,6 +602,148 @@
         ]
       }
     },
+    "/api/public/v1/authoring/delivery/bindings": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Enroll",
+        "description": "Enroll a tenant on its existing authenticated connection.",
+        "operationId": "enroll_api_public_v1_authoring_delivery_bindings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Enrollment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Registration"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/authoring/delivery/ack": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Ack Delivery",
+        "description": "Acknowledge one durable handoff.",
+        "operationId": "ack_delivery_api_public_v1_authoring_delivery_ack_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acknowledgement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "title": "Response Ack Delivery Api Public V1 Authoring Delivery Ack Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/public/v1/authoring/delivery/stream": {
+      "post": {
+        "tags": [
+          "Public - Require API Key"
+        ],
+        "summary": "Subscribe Delivery",
+        "description": "Check all proofs before sending HTTP success.",
+        "operationId": "subscribe_delivery_api_public_v1_authoring_delivery_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Subscription"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OrganizationApiKey": []
+          }
+        ]
+      }
+    },
     "/api/public/v1/authoring/sessions": {
       "post": {
         "tags": [
@@ -2586,6 +2728,46 @@
   },
   "components": {
     "schemas": {
+      "Acknowledgement": {
+        "properties": {
+          "proof": {
+            "type": "string",
+            "format": "password",
+            "title": "Proof",
+            "writeOnly": true
+          },
+          "bindingId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Bindingid"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Eventid"
+          },
+          "lease": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lease"
+          },
+          "generation": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Generation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proof",
+          "bindingId",
+          "eventId",
+          "lease",
+          "generation"
+        ],
+        "title": "Acknowledgement",
+        "description": "Receipt for exactly one leased event."
+      },
       "AiCapability": {
         "type": "string",
         "enum": [
@@ -6280,6 +6462,22 @@
         "title": "EmbeddingsResponse",
         "description": "Return vectors plus the resolved model sent to the provider for this exact call."
       },
+      "Enrollment": {
+        "properties": {
+          "proof": {
+            "type": "string",
+            "format": "password",
+            "title": "Proof",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "proof"
+        ],
+        "title": "Enrollment",
+        "description": "Private, server-to-server proof."
+      },
       "Event": {
         "properties": {
           "schemaVersion": {
@@ -7155,6 +7353,28 @@
         ],
         "title": "LessonWrite",
         "description": "Create or update a lesson while preserving its chapter binding and discriminated lesson payload."
+      },
+      "Member": {
+        "properties": {
+          "proof": {
+            "type": "string",
+            "format": "password",
+            "title": "Proof",
+            "writeOnly": true
+          },
+          "bindingId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Bindingid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "proof",
+          "bindingId"
+        ],
+        "title": "Member",
+        "description": "One explicitly selected subscription."
       },
       "MentorChatRequest": {
         "properties": {
@@ -8442,7 +8662,7 @@
           "query"
         ],
         "title": "PublicResearch",
-        "description": "Only this explicitly supplied public topic may reach the discovery provider."
+        "description": "Opt into public discovery. An empty selection infers a topic from the current instruction."
       },
       "QuestionBlank": {
         "properties": {
@@ -8619,6 +8839,21 @@
         ],
         "title": "ReasoningEffort",
         "description": "Bound provider reasoning according to the request's actual work."
+      },
+      "Registration": {
+        "properties": {
+          "bindingId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Bindingid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bindingId"
+        ],
+        "title": "Registration",
+        "description": "Public handle, never sufficient for reading."
       },
       "ReorderOperation": {
         "properties": {
@@ -9580,6 +9815,25 @@
           "messages"
         ],
         "title": "StructuredGenerationRequest"
+      },
+      "Subscription": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "members"
+        ],
+        "title": "Subscription",
+        "description": "Bound the amount of work per connection."
       },
       "TTSProvider": {
         "type": "string",
