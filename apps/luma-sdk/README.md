@@ -10,11 +10,11 @@ It provides two separate clients:
 ## Installation
 
 ```bash
-pnpm add @mentingo/luma-sdk@0.8.0
+pnpm add @mentingo/luma-sdk@0.9.0
 # or
-npm install @mentingo/luma-sdk@0.8.0
+npm install @mentingo/luma-sdk@0.9.0
 # or
-yarn add @mentingo/luma-sdk@0.8.0
+yarn add @mentingo/luma-sdk@0.9.0
 ```
 
 ## Quick Start (HTTP)
