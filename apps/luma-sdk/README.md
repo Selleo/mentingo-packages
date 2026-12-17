@@ -291,11 +291,29 @@ storage and render its native image node. Do not persist temporary download URLs
 
 ### `createLumaSocket(opts)`
 
+For signed Voice Mentor sessions, supply the backend-generated proof and its original Unix timestamp in milliseconds together. Keep the signing key on the server. Unsigned clients can omit both fields.
+
+```ts
+const socket = createLumaSocket({
+  baseURL,
+  apiKey,
+  tenantId,
+  socketData: { sessionId, userId, lessonId },
+  voiceProof,
+  voiceTimestamp,
+});
+
+socket.onAudioEntitlement(({ state }) => updateVoiceAccess(state));
+socket.connect();
+```
+
 Options:
 
 - `baseURL?: string`
 - `apiKey?: string`
 - `allowInsecureTls?: boolean`
+- `tenantId?: string`
+- `voiceProof?: string` and `voiceTimestamp?: number`
 - `socketData?: { sessionId?: string; userId?: string; lessonId?: string }`
 
 Emit helpers:
@@ -313,6 +331,7 @@ Emit helpers:
 Listener helpers:
 
 - `onServerConnected(handler)` -> listens `server:connected`
+- `onAudioEntitlement(handler)` receives `audio:entitlement` with state `active`, `warning`, `grace`, or `blocked`
 - `onAudioStarted(handler)` -> listens `audio:started`
 - `onAudioChunked(handler)` -> listens `audio:chunked`
 - `onAudioRecovered(handler)` -> listens `audio:recovered`

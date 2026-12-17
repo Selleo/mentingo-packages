@@ -26,6 +26,7 @@ export const LUMA_AUDIO_FORMATS = {
 export const LUMA_SOCKET_LISTEN_EVENTS = {
   SERVER_CONNECTED: "server:connected",
   PONG: "pong",
+  AUDIO_ENTITLEMENT: "audio:entitlement",
   AUDIO_STARTED: "audio:start",
   AUDIO_CHUNKED: "audio:chunked",
   AUDIO_CHUNK_ERROR: "audio:chunk_error",
@@ -166,6 +167,18 @@ export type TranscriptionSessionPlan = {
   supportsSessionRecovery: boolean;
   [key: string]: unknown;
 };
+
+export const AUDIO_ENTITLEMENT_STATES = {
+  ACTIVE: "active",
+  WARNING: "warning",
+  GRACE: "grace",
+  BLOCKED: "blocked",
+} as const;
+
+export type AudioEntitlementState =
+  (typeof AUDIO_ENTITLEMENT_STATES)[keyof typeof AUDIO_ENTITLEMENT_STATES];
+
+export type AudioEntitlementPayload = { state: AudioEntitlementState };
 
 export type AudioStartedPayload = {
   type: (typeof LUMA_SOCKET_MESSAGE_TYPES)["AUDIO_START"];
@@ -336,6 +349,7 @@ export type AudioOutputCompletePayload = MentorStreamEventEnvelope<
 export type LumaSocketListenEvents = {
   [LUMA_SOCKET_LISTEN_EVENTS.SERVER_CONNECTED]: (payload: ServerConnectedPayload) => void;
   [LUMA_SOCKET_LISTEN_EVENTS.PONG]: (payload: unknown) => void;
+  [LUMA_SOCKET_LISTEN_EVENTS.AUDIO_ENTITLEMENT]: (payload: AudioEntitlementPayload) => void;
   [LUMA_SOCKET_LISTEN_EVENTS.AUDIO_STARTED]: (payload: AudioStartedPayload) => void;
   [LUMA_SOCKET_LISTEN_EVENTS.AUDIO_CHUNKED]: (payload: AudioChunkedPayload) => void;
   [LUMA_SOCKET_LISTEN_EVENTS.AUDIO_CHUNK_ERROR]: (payload: AudioProtocolErrorPayload) => void;
@@ -396,6 +410,10 @@ export interface LumaSocket extends LumaSocketBase {
 
   onServerConnected(
     handler: LumaSocketListenEvents[typeof LUMA_SOCKET_LISTEN_EVENTS.SERVER_CONNECTED],
+  ): this;
+
+  onAudioEntitlement(
+    handler: LumaSocketListenEvents[typeof LUMA_SOCKET_LISTEN_EVENTS.AUDIO_ENTITLEMENT],
   ): this;
 
   onAudioStarted(
