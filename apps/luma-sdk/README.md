@@ -371,3 +371,7 @@ Uses `src/api/api-schema-public.json` to regenerate `src/api/generated-api.ts`.
 - Built with `tsup` and ships ESM + CJS.
 - HTTP auth uses the `X-API-Key` header.
 - Keep API keys out of source control.
+
+### Optional course authoring delivery
+
+Server consumers can supply `authoringDelivery` when creating a client. Resolve the current tenant membership from protected storage and persist the binding confirmed by `onBound` with the session. Group only memberships sharing a service origin and credential. Treat proofs as secrets. Replay the ordered session events and acknowledge a delivery only after durable handoff. Expect redelivery on disconnect. Existing callers can continue without enrollment.
