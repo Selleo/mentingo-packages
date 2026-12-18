@@ -1,5 +1,11 @@
 # @mentingo/luma-sdk
 
+## 0.9.0
+
+### Minor Changes
+
+- 7b7aa6b: Support signed Voice Mentor socket authentication with voiceProof and voiceTimestamp and expose typed audio:entitlement updates through onAudioEntitlement.
+
 ## 0.8.0
 
 ### Minor Changes

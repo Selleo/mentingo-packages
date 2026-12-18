@@ -18,6 +18,13 @@ import {
   AudioTriggerTTSPayload,
 } from "./types";
 
+export type VoiceSessionAuth = {
+  /** Session proof signed by the calling backend. */
+  voiceProof: string;
+  /** Unix time in milliseconds used to sign the proof. */
+  voiceTimestamp: number;
+};
+
 export type LumaSocketClientOptions = {
   baseURL?: string;
   apiKey?: string;
@@ -29,9 +36,13 @@ export type LumaSocketClientOptions = {
     userId?: string;
     lessonId?: string;
   };
-};
+} & (VoiceSessionAuth | { voiceProof?: never; voiceTimestamp?: never });
 
 export const createLumaSocket = (opts: LumaSocketClientOptions): LumaSocket => {
+  const { voiceProof, voiceTimestamp } = opts;
+  if ((voiceProof === undefined) !== (voiceTimestamp === undefined)) {
+    throw new TypeError("Provide voiceProof and voiceTimestamp together");
+  }
   const socket = io(opts.baseURL, {
     transports: ["websocket", "polling"],
     autoConnect: false,
@@ -39,6 +50,7 @@ export const createLumaSocket = (opts: LumaSocketClientOptions): LumaSocket => {
     rejectUnauthorized: !opts.allowInsecureTls,
     auth: {
       ...(opts.tenantId ? { tenantId: opts.tenantId } : {}),
+      ...(voiceProof !== undefined ? { voiceProof, voiceTimestamp } : {}),
       apiKey: opts.apiKey,
       sessionId: opts.socketData?.sessionId,
       currentSocketUser: {
@@ -111,6 +123,11 @@ export const createLumaSocket = (opts: LumaSocketClientOptions): LumaSocket => {
     handler: LumaSocketListenEvents[typeof LUMA_SOCKET_LISTEN_EVENTS.SERVER_CONNECTED],
   ) => {
     socket.on(LUMA_SOCKET_LISTEN_EVENTS.SERVER_CONNECTED, handler);
+    return socket;
+  };
+
+  socket.onAudioEntitlement = (handler) => {
+    socket.on(LUMA_SOCKET_LISTEN_EVENTS.AUDIO_ENTITLEMENT, handler);
     return socket;
   };
 

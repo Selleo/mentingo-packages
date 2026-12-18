@@ -1,6 +1,6 @@
 /** Compile the native chat surface used by an authorized assistant tool loop. */
-import { createLumaClient } from "../src/index";
-import type { MentorChatEvent, NativeChatResult } from "../src/contracts";
+import { createLumaClient, createLumaSocket } from "../src/index";
+import type { AudioEntitlementPayload, MentorChatEvent, NativeChatResult } from "../src/contracts";
 import type { MentorChatOptions, PublicAiMessage } from "../src/index";
 
 const client = createLumaClient({ apiKey: "synthetic-key" });
@@ -44,3 +44,17 @@ function consume(event: MentorChatEvent): string {
   }
 }
 void consume;
+
+const voiceSocket = createLumaSocket({ voiceProof: "test-proof", voiceTimestamp: 1700000000000 });
+voiceSocket
+  .onAudioEntitlement((payload: AudioEntitlementPayload) => {
+    const state: "active" | "warning" | "grace" | "blocked" = payload.state;
+    void state;
+  })
+  .on("audio:entitlement", ({ state }) => {
+    void state;
+  });
+// @ts-expect-error A signed session requires both fields.
+createLumaSocket({ voiceProof: "test-proof" });
+// @ts-expect-error A timestamp alone cannot authenticate a session.
+createLumaSocket({ voiceTimestamp: 1700000000000 });
