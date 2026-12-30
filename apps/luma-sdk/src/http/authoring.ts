@@ -3,6 +3,7 @@
  * Server state owns replay and idempotency; this client does not schedule work or
  * apply course content. The supplied API client owns authentication and transport.
  */
+import type { DeliveryOptions } from "./delivery";
 import { API } from "../api/generated-api";
 import { consumeAuthoringEventStream } from "./authoring.stream";
 import type {
@@ -36,12 +37,27 @@ import type {
 /** Authoring HTTP operations exposed by the main SDK client. */
 export class LumaAuthoringClient {
   /** Reuse the authenticated generated client and its configured HTTP policy. */
-  constructor(private readonly apiClient: API<unknown>) {}
+  constructor(
+    private readonly apiClient: API<unknown>,
+    private readonly delivery?: DeliveryOptions,
+  ) {}
+
+  private async proof(create = false) {
+    const member = await this.delivery?.resolve(create);
+    return member
+      ? { "X-Authoring-Binding": member.bindingId, "X-Authoring-Proof": member.proof }
+      : undefined;
+  }
 
   /** Open or restore the organization/course session using the caller command identity. */
   async createSession(options: AuthoringCreateSessionOptions): Promise<AuthoringSessionSnapshot> {
-    const response =
-      await this.apiClient.api.createSessionApiPublicV1AuthoringSessionsPost(options);
+    const headers = await this.proof(true);
+    const response = await this.apiClient.api.createSessionApiPublicV1AuthoringSessionsPost(
+      options,
+      ...(headers ? [{ headers, maxRedirects: 0 }] : []),
+    );
+    if (headers && response.headers?.["x-authoring-binding"] === headers["X-Authoring-Binding"])
+      this.delivery?.onBound?.(response.data.sessionId, headers["X-Authoring-Binding"]);
     return response.data;
   }
 
@@ -76,6 +92,7 @@ export class LumaAuthoringClient {
 
   /** Read one ordered event page after a durable cursor; callers own pagination. */
   async getEvents(options: AuthoringEventsOptions): Promise<AuthoringEventPage> {
+    const headers = await this.proof();
     const response =
       await this.apiClient.api.getEventsApiPublicV1AuthoringSessionsSessionIdEventsGet(
         options.sessionId,
@@ -83,6 +100,7 @@ export class LumaAuthoringClient {
           afterSequence: options.afterSequence,
           limit: options.limit,
         },
+        ...(headers ? [{ headers, maxRedirects: 0, timeout: 15000 }] : []),
       );
     return response.data;
   }
@@ -103,7 +121,8 @@ export class LumaAuthoringClient {
           { afterSequence: options.afterSequence },
           {
             format: "stream",
-            headers: { Accept: "text/event-stream" },
+            headers: { Accept: "text/event-stream", ...(await this.proof()) },
+            maxRedirects: 0,
             signal: controller.signal,
           },
         );

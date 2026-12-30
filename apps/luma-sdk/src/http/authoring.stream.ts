@@ -156,6 +156,14 @@ export const consumeAuthoringEventStream = async (
   body: unknown,
   options: SubscribeAuthoringEventsOptions,
 ): Promise<void> => {
+  return consumeFrames(body, (frame) => deliverFrame(frame, options));
+};
+
+export const consumeFrames = async (
+  body: unknown,
+  deliver: (frame: SseFrame) => Promise<void>,
+  heartbeat?: () => void,
+): Promise<void> => {
   const decoder = new TextDecoder();
   let buffer = "";
   for await (const chunk of streamChunks(body)) {
@@ -166,9 +174,10 @@ export const consumeAuthoringEventStream = async (
       if (boundary > MAX_FRAME_CHARACTERS) {
         throw new Error("Authoring event stream frame exceeds size limit");
       }
+      if (buffer.slice(0, boundary) === ": heartbeat") heartbeat?.();
       const frame = parseFrame(buffer.slice(0, boundary));
       buffer = buffer.slice(boundary + 2);
-      if (frame) await deliverFrame(frame, options);
+      if (frame) await deliver(frame);
       boundary = buffer.indexOf("\n\n");
     }
     if (buffer.length > MAX_FRAME_CHARACTERS) {

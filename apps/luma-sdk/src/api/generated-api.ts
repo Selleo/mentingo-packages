@@ -226,6 +226,38 @@ export enum AiCapability {
   VoiceTextToSpeech = "voiceTextToSpeech",
 }
 
+/**
+ * Acknowledgement
+ * Receipt for exactly one leased event.
+ */
+export interface Acknowledgement {
+  /**
+   * Proof
+   * @format password
+   */
+  proof: string;
+  /**
+   * Bindingid
+   * @format uuid
+   */
+  bindingId: string;
+  /**
+   * Eventid
+   * @format uuid
+   */
+  eventId: string;
+  /**
+   * Lease
+   * @format uuid
+   */
+  lease: string;
+  /**
+   * Generation
+   * @format uuid
+   */
+  generation: string;
+}
+
 /** AiCapabilityStatus */
 export interface AiCapabilityStatus {
   /** Enabled */
@@ -1877,6 +1909,18 @@ export interface EmbeddingsResponse {
 }
 
 /**
+ * Enrollment
+ * Private, server-to-server proof.
+ */
+export interface Enrollment {
+  /**
+   * Proof
+   * @format password
+   */
+  proof: string;
+}
+
+/**
  * Event
  * Represent one ordered, durable authoring event in the session stream.
  */
@@ -2304,6 +2348,23 @@ export interface LessonWriteOutput {
     | ({
         lessonType: "quiz";
       } & QuizLessonOutput);
+}
+
+/**
+ * Member
+ * One explicitly selected subscription.
+ */
+export interface Member {
+  /**
+   * Proof
+   * @format password
+   */
+  proof: string;
+  /**
+   * Bindingid
+   * @format uuid
+   */
+  bindingId: string;
 }
 
 /**
@@ -2816,7 +2877,7 @@ export interface PublicConfigurationResponse {
 
 /**
  * PublicResearch
- * Only this explicitly supplied public topic may reach the discovery provider.
+ * Opt into public discovery. An empty selection infers a topic from the current instruction.
  */
 export interface PublicResearch {
   /**
@@ -2916,6 +2977,18 @@ export interface QuizLessonOutput {
    * @minItems 1
    */
   questions: AssessmentQuestionOutput[];
+}
+
+/**
+ * Registration
+ * Public handle, never sufficient for reading.
+ */
+export interface Registration {
+  /**
+   * Bindingid
+   * @format uuid
+   */
+  bindingId: string;
 }
 
 /**
@@ -3339,6 +3412,19 @@ export interface StructuredGenerationRequest {
   messages: PublicAiMessage[];
   /** Temperature */
   temperature?: number | null;
+}
+
+/**
+ * Subscription
+ * Bound the amount of work per connection.
+ */
+export interface Subscription {
+  /**
+   * Members
+   * @maxItems 100
+   * @minItems 1
+   */
+  members: Member[];
 }
 
 /**
@@ -4089,6 +4175,74 @@ export class API<
         secure: true,
         type: ContentType.FormData,
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Enroll a tenant on its existing authenticated connection.
+     *
+     * @tags Public - Require API Key
+     * @name EnrollApiPublicV1AuthoringDeliveryBindingsPost
+     * @summary Enroll
+     * @request POST:/api/public/v1/authoring/delivery/bindings
+     * @secure
+     */
+    enrollApiPublicV1AuthoringDeliveryBindingsPost: (
+      data: Enrollment,
+      params: RequestParams = {},
+    ) =>
+      this.request<Registration, HTTPValidationError>({
+        path: `/api/public/v1/authoring/delivery/bindings`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Acknowledge one durable handoff.
+     *
+     * @tags Public - Require API Key
+     * @name AckDeliveryApiPublicV1AuthoringDeliveryAckPost
+     * @summary Ack Delivery
+     * @request POST:/api/public/v1/authoring/delivery/ack
+     * @secure
+     */
+    ackDeliveryApiPublicV1AuthoringDeliveryAckPost: (
+      data: Acknowledgement,
+      params: RequestParams = {},
+    ) =>
+      this.request<boolean, HTTPValidationError>({
+        path: `/api/public/v1/authoring/delivery/ack`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Check all proofs before sending HTTP success.
+     *
+     * @tags Public - Require API Key
+     * @name SubscribeDeliveryApiPublicV1AuthoringDeliveryStreamPost
+     * @summary Subscribe Delivery
+     * @request POST:/api/public/v1/authoring/delivery/stream
+     * @secure
+     */
+    subscribeDeliveryApiPublicV1AuthoringDeliveryStreamPost: (
+      data: Subscription,
+      params: RequestParams = {},
+    ) =>
+      this.request<ProviderVoiceId, HTTPValidationError>({
+        path: `/api/public/v1/authoring/delivery/stream`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         ...params,
       }),
 

@@ -7,6 +7,7 @@ import { Agent as HttpsAgent } from "node:https";
 import { API } from "../api/generated-api";
 import { LumaAiClient } from "./ai";
 import { LumaAdminClient } from "./admin";
+import { AuthoringDelivery, type DeliveryOptions } from "./delivery";
 import { LumaAuthoringClient } from "./authoring";
 import { LumaCreatorsClient } from "./creators";
 import { LumaConfigurationClient } from "./configuration";
@@ -17,6 +18,7 @@ export type LumaClientOptions = {
   apiKey?: string;
   /** Core tenant attributed to requests from this client. */
   tenantId?: string;
+  authoringDelivery?: DeliveryOptions;
   httpsAgent?: HttpsAgent;
   allowInsecureTls?: boolean;
 };
@@ -25,6 +27,7 @@ export type LumaClientOptions = {
 export class LumaClient {
   readonly ai: LumaAiClient;
   readonly admin: LumaAdminClient;
+  readonly delivery: AuthoringDelivery;
   readonly authoring: LumaAuthoringClient;
   readonly configuration: LumaConfigurationClient;
   readonly creators: LumaCreatorsClient;
@@ -61,7 +64,8 @@ export class LumaClient {
 
     this.ai = new LumaAiClient(this.apiClient);
     this.admin = new LumaAdminClient(adminApiClient, opts.apiKey);
-    this.authoring = new LumaAuthoringClient(this.apiClient);
+    this.delivery = new AuthoringDelivery(this.apiClient);
+    this.authoring = new LumaAuthoringClient(this.apiClient, opts.authoringDelivery);
     this.configuration = new LumaConfigurationClient(this.apiClient);
     this.creators = new LumaCreatorsClient(this.apiClient);
     this.mentor = new LumaMentorClient(this.apiClient);
