@@ -1,5 +1,11 @@
 # @mentingo/luma-sdk
 
+## 0.10.0
+
+### Minor Changes
+
+- 66ff2dd: Support tenant-bound authoring sessions and resumable delivery of background work.
+
 ## 0.9.0
 
 ### Minor Changes
