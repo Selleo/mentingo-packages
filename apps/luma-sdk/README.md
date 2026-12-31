@@ -374,4 +374,17 @@ Uses `src/api/api-schema-public.json` to regenerate `src/api/generated-api.ts`.
 
 ### Optional course authoring delivery
 
-Server consumers can supply `authoringDelivery` when creating a client. Resolve the current tenant membership from protected storage and persist the binding confirmed by `onBound` with the session. Group only memberships sharing a service origin and credential. Treat proofs as secrets. Replay the ordered session events and acknowledge a delivery only after durable handoff. Expect redelivery on disconnect. Existing callers can continue without enrollment.
+Server consumers can supply `authoringDelivery` when creating a client. Set `signedRequests: true` to call
+`resolve(create, target)` once per session request. The target starts with the uppercase HTTP method and
+generated API path. Session creation also includes the course and command IDs. Listing sessions includes
+the course ID. Sign these fields in order with the current installation key and a fresh nonce. Keep
+the key on the server. The SDK forwards the returned binding and proof only to session routes, with
+redirects disabled. It calls `onBound` only when Luma confirms the same binding on creation.
+
+Store that binding with the session. Group subscriptions by service origin and API credential, and sign
+each member separately when connecting or reconnecting. Acknowledge a delivery with a fresh proof over
+its event ID, lease and generation after durable handoff. Expect redelivery on disconnect. A revoked
+membership raises `DeliveryError` with status 403, including on an open stream.
+
+Clients without the opt-in keep the existing callback behavior. A signed session requires a signed
+client for further reads and changes.
