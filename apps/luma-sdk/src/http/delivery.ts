@@ -4,7 +4,9 @@ import { consumeFrames } from "./authoring.stream";
 
 export type DeliveryMember = Member;
 export type DeliveryOptions = {
-  resolve: (create: boolean) => Promise<Member | undefined>;
+  /** Opt in to fresh, request-scoped proofs on every session operation, including uploads and exports. */
+  signedRequests?: boolean;
+  resolve: (create: boolean, target?: readonly string[]) => Promise<Member | undefined>;
   onBound?: (sessionId: string, bindingId: string) => void;
 };
 export type DeliveryFrame = {
@@ -73,6 +75,10 @@ export class AuthoringDelivery {
     await consumeFrames(
       response.data,
       async (frame) => {
+        if (frame.event === "authoring.error") {
+          const error = JSON.parse(frame.data) as { code?: string };
+          throw new DeliveryError(error?.code === "permission_revoked" ? 403 : undefined);
+        }
         if (frame.event !== "authoring.delivery") throw new DeliveryError();
         const value = JSON.parse(frame.data) as DeliveryFrame;
         if (

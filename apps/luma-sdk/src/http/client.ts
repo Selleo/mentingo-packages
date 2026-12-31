@@ -52,6 +52,28 @@ export class LumaClient {
       },
     });
 
+    const delivery = opts.authoringDelivery;
+    if (delivery?.signedRequests) {
+      // Only session routes use this hook. Enrollment, subscriptions and ACKs carry their own proofs.
+      this.apiClient.instance.interceptors.request.use(async (request) => {
+        const path = request.url ?? "";
+        const sessions = "/api/public/v1/authoring/sessions";
+        if (path !== sessions && !path.startsWith(sessions + "/")) return request;
+        request.maxRedirects = 0;
+        const method = request.method?.toUpperCase() ?? "";
+        const create = path === sessions && method === "POST";
+        const target = [method, path];
+        if (create) target.push(request.data.courseId, request.data.commandId);
+        else if (path === sessions) target.push(request.params.course_id);
+        const member = await delivery.resolve(create, target);
+        if (member) {
+          request.headers.set("X-Authoring-Binding", member.bindingId);
+          request.headers.set("X-Authoring-Proof", member.proof);
+        }
+        return request;
+      });
+    }
+
     const adminApiClient = new API({
       baseURL: opts.baseURL,
       secure: true,

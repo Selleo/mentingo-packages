@@ -43,6 +43,8 @@ export class LumaAuthoringClient {
   ) {}
 
   private async proof(create = false) {
+    // Signed clients resolve once at the transport boundary with the concrete generated request.
+    if (this.delivery?.signedRequests) return;
     const member = await this.delivery?.resolve(create);
     return member
       ? { "X-Authoring-Binding": member.bindingId, "X-Authoring-Proof": member.proof }
@@ -56,8 +58,11 @@ export class LumaAuthoringClient {
       options,
       ...(headers ? [{ headers, maxRedirects: 0 }] : []),
     );
-    if (headers && response.headers?.["x-authoring-binding"] === headers["X-Authoring-Binding"])
-      this.delivery?.onBound?.(response.data.sessionId, headers["X-Authoring-Binding"]);
+    const sent = this.delivery?.signedRequests
+      ? response.config.headers.get("X-Authoring-Binding")
+      : headers?.["X-Authoring-Binding"];
+    if (typeof sent === "string" && response.headers?.["x-authoring-binding"] === sent)
+      this.delivery?.onBound?.(response.data.sessionId, sent);
     return response.data;
   }
 
